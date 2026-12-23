@@ -1,73 +1,33 @@
 "use client";
-import { Eye, EyeOff, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { useAuth, useToast } from "@/components/providers";
-import { Note, Photo } from "@/components/ui";
-import { api } from "@/lib/api";
-import { daysLabel, daysLeft, rupiah } from "@/lib/format";
-import { useLoad } from "@/lib/hooks";
+import { TrackedCard, useTrackedFood } from "@/components/tracked-food";
+import { Icon, IconLink } from "@/components/ui";
 
 export default function Home() {
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const toast = useToast();
-  const uid = user!.uid;
-  const food = useLoad(`food:${uid}`, () => api.listMyFood(uid));
-  const orders = useLoad(`orders:${uid}`, () => api.listOrders(uid));
-  const [shown, setShown] = useState(false);
-  const soon = (food.data ?? [])
-    .map((f) => ({ ...f, left: daysLeft(f.expireDate) }))
-    .filter((f): f is typeof f & { left: number } => f.left !== null && f.left >= 0)
-    .sort((a, b) => a.left - b.left);
-
-  async function remove(id: string) {
-    try {
-      await api.deleteMyFood(uid, id);
-      food.reload();
-    } catch (e) {
-      toast((e as Error).message);
-    }
-  }
-
+  const { list } = useTrackedFood();
+  const money = "btn absolute top-[74px] h-10 w-[150px] rounded-[20px] bg-[#daece1] text-xs font-bold text-black";
   return (
-    <div className="grid gap-8">
-      <h1 className="text-3xl">Hello {profile?.name || "there"}</h1>
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-forest p-6 text-mint">
-        <div className="mr-auto">
-          <p>Total spent</p>
-          <p className="flex items-center gap-1 text-3xl font-bold tabular-nums">
-            {!shown ? "Rp ******" : orders.data ? rupiah(orders.data.reduce((n, o) => n + o.totalPrice, 0)) : orders.error ? "Unavailable" : "Loading…"}
-            <button aria-label={shown ? "Hide amount" : "Show amount"} onClick={() => setShown(!shown)} className="icon-btn hover:bg-white/10">{shown ? <EyeOff size={22} /> : <Eye size={22} />}</button>
-          </p>
-        </div>
-        <Link href="/order" className="inline-flex min-h-11 items-center rounded-xl bg-mint px-5 font-bold text-forest hover:bg-white">Order food</Link>
+    <div className="relative mx-auto h-[766px] w-full max-w-[440px]">
+      <h1 className="absolute top-10 left-[17px] flex h-[62px] w-[230px] items-center pl-3 text-xl font-bold text-black">Hello {profile?.name}</h1>
+      <span className="absolute top-[58px] right-[107px]"><IconLink href="/cart" name="cart" label="Cart" size={24} /></span>
+      <span className="absolute top-[58px] right-[51px]"><IconLink href="/notifications" name="mail" label="Notifications" size={23} /></span>
+      <section className="absolute top-[106px] left-1/2 h-[135px] w-[375px] max-w-[calc(100%-16px)] -translate-x-1/2 rounded-[30px] bg-forest text-mint">
+        <p className="p-[15px] font-bold">Current Value</p>
+        <p className="absolute top-9 left-[15px] text-xl font-bold">Rp ******</p>
+        <button onClick={() => toast("Balance is not available in this demo")} className={`${money} left-[13px]`}>Balance</button>
+        <button onClick={() => toast("Transfer is not available in this demo")} className={`${money} left-[181px]`}>Transfer</button>
       </section>
-      <section>
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-2xl">Almost Expired</h2>
-          <Link href="/add" className="btn-ghost">Add item</Link>
-        </div>
-        {food.loading ? <Note>Loading your food…</Note>
-          : food.error ? <Note error>Could not load your food: {food.error}</Note>
-          : soon.length === 0 ? <Note>Nothing to use up. Add the food you have at home to see what expires first.</Note>
-          : (
-            <ul className="grid grid-cols-2 gap-3">
-              {soon.map((f) => (
-                <li key={f.id} className="card overflow-hidden">
-                  <Photo src={f.imageUrl} alt="" className="aspect-4/3 w-full" />
-                  <div className="flex items-start gap-1 p-3 pr-1">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold break-words">{f.name}</p>
-                      <p className={`text-sm ${f.left <= 3 ? "font-bold text-danger" : "text-muted"}`}>{daysLabel(f.left)}</p>
-                      <p className="text-sm text-muted">Stock: {f.stock}</p>
-                    </div>
-                    <button aria-label={`Remove ${f.name}`} onClick={() => remove(f.id)} className="icon-btn text-muted hover:bg-forest/10"><Trash2 size={18} /></button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-      </section>
+      <h2 className="absolute inset-x-0 top-[251px] text-center font-bold text-black">Almost Expired</h2>
+      <div className="absolute top-[285px] left-1/2 flex h-[143px] w-[364px] max-w-full -translate-x-1/2 items-start overflow-x-auto">
+        {list.map((f) => <TrackedCard key={f.id} food={f} />)}
+      </div>
+      <Link href="/see-all" className="absolute top-[424px] right-10 flex items-center">See All<Icon name="baseline_keyboard_arrow_right_24" /></Link>
+      {/* eslint-disable @next/next/no-img-element */}
+      <img src="/android/aeon.png" alt="AEON" className="absolute top-[456px] left-1/2 h-[120px] w-[364px] -translate-x-1/2 object-contain" />
+      <img src="/android/ciputra.png" alt="Ciputra" className="absolute top-[615px] left-1/2 h-[120px] w-[364px] -translate-x-1/2 object-contain" />
     </div>
   );
 }

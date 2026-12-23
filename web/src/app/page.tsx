@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/providers";
 import { ADMIN_EMAIL } from "@/lib/types";
 
-const SLIDES = [
-  { title: "Welcome to Eco Food", text: "Between 2000 and 2019, Indonesia generated an estimated 23–48 million tons of food waste annually.", focus: "0% 100%", zoom: 1.25 },
-  { title: "Good food, kept out of the bin", text: "Empowering you to make sustainable food choices that benefit your health and the environment.", focus: "50% 0%" },
-  { title: "Half the price, same taste", text: "Pay half the price, same taste, and become an agent of change to save food!", focus: "50% 0%" },
+const ALT = [
+  "Welcome to Eco Food. Between 2000 and 2019, Indonesia generated an estimated 23-48 million tons of food waste annually",
+  "Eco Food. Empowering you to make sustainable food choices that benefit your health and the environment",
+  "Pay half the price, same taste, and become an agent of change to save food!",
 ];
 
 export default function Welcome() {
@@ -18,39 +18,25 @@ export default function Welcome() {
   const [splash, setSplash] = useState(true);
   const [page, setPage] = useState(0);
   useEffect(() => {
-    const t = setTimeout(() => setSplash(false), 1300);
+    const t = setTimeout(() => setSplash(false), 1500);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
     if (!splash && user) router.replace(user.email === ADMIN_EMAIL ? "/admin" : "/home");
   }, [splash, user, router]);
 
-  if (splash || user) {
-    return <main className="grid h-full place-items-center bg-forest"><Image src="/logo.png" alt="Eco Food" width={230} height={142} priority className="rise" /></main>;
-  }
-  const slide = SLIDES[page];
-  const last = page === SLIDES.length - 1;
+  if (splash || user) return <main data-status="light" className="grid h-full place-items-center bg-forest"><Image src="/logo.png" alt="Eco Food" width={230} height={142} priority className="rise" /></main>;
   return (
-    <main className="grid h-full grid-rows-[1fr_auto]">
-      <div className="relative overflow-hidden bg-forest">
-        <Image key={page} src={`/intro/${page + 1}.png`} alt="" fill priority sizes="440px" className="object-cover" style={{ objectPosition: slide.focus, transformOrigin: slide.focus, scale: slide.zoom }} />
+    <main data-status={page ? "light" : "dark"} className={`flex h-full flex-col pt-[var(--top)] ${page ? "bg-forest" : "bg-mint"}`}>
+      <div className="relative min-h-0 flex-1">
+        <Image key={page} src={`/intro/${page + 1}.png`} alt={ALT[page]} fill priority sizes="440px" className="object-fill" />
+        {page === 2 && <Link href="/login" className="absolute bottom-24 left-1/2 grid h-[50px] w-[320px] -translate-x-1/2 place-items-center rounded-[30px] bg-mint text-lg font-bold text-forest">Get Started</Link>}
+        <div className="absolute inset-x-6 bottom-5 flex h-[50px] items-center justify-between">
+          <button aria-label="Previous" onClick={() => setPage(page - 1)} className={`stretch size-[50px] bg-[url(/android/ic_arrow_left.png)] ${page ? "" : "invisible"}`} />
+          <span aria-hidden className="flex gap-2.5">{ALT.map((a, i) => <i key={a} className={`size-2.5 rounded-full border-2 ${i === page ? "border-mint" : "border-[#123e32]"}`} />)}</span>
+          <button aria-label="Next" onClick={() => setPage(page + 1)} className={`stretch size-[50px] bg-[url(/android/ic_arrow_right.png)] ${page < 2 ? "" : "invisible"}`} />
+        </div>
       </div>
-      <section aria-live="polite" className="flex min-h-96 flex-col justify-center gap-4 p-6 pb-10">
-        <h1 className="text-4xl leading-tight">{slide.title}</h1>
-        <p className="max-w-prose text-lg text-muted">{slide.text}</p>
-        <div className="flex gap-2">
-          {SLIDES.map((s, i) => (
-            <button key={s.title} aria-label={`Page ${i + 1}`} aria-current={i === page} onClick={() => setPage(i)} className="grid h-11 w-10 place-items-center">
-              <span className={`h-2 w-full rounded-full ${i === page ? "bg-forest" : "bg-forest/25"}`} />
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          {last ? <Link href="/login" className="btn">Get Started</Link> : <button className="btn" onClick={() => setPage(page + 1)}>Next</button>}
-          {page > 0 && <button className="btn-ghost" onClick={() => setPage(page - 1)}>Previous</button>}
-          {!last && <Link href="/login" className="btn-ghost">Sign In</Link>}
-        </div>
-      </section>
     </main>
   );
 }

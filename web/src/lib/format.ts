@@ -1,5 +1,3 @@
-const idr = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
-export const rupiah = (n: number) => idr.format(n);
 export const dateTime = (ms: number) =>
   ms ? new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "Unknown date";
 
@@ -16,4 +14,6 @@ export function daysLeft(stored: string): number | null {
   const now = new Date();
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
 }
-export const daysLabel = (n: number) => (n === 0 ? "Expires today" : n === 1 ? "1 day left" : `${n} days left`);
+
+/** Prices are Kotlin Doubles on Android and are printed as they are: 35000 becomes "35000.0". */
+export const double = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));

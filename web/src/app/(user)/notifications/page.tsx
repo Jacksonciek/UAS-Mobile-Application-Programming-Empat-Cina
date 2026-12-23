@@ -1,33 +1,36 @@
 "use client";
 import { useAuth } from "@/components/providers";
-import { Note, PageTitle } from "@/components/ui";
+import { useTrackedFood } from "@/components/tracked-food";
+import { IconLink, Photo } from "@/components/ui";
 import { api } from "@/lib/api";
-import { dateTime, daysLabel, daysLeft } from "@/lib/format";
+import { dateTime } from "@/lib/format";
 import { useLoad } from "@/lib/hooks";
+
+const LOREM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit.";
+/** The five fixed cards of the Android screen. */
+const SAMPLES = [["123456789", true, true], ["4r3w8910", false, true], ["45543910", false, false], ["9g0sk4ts", true, false], ["45543910", false, false]] as const;
 
 export default function Notifications() {
   const uid = useAuth().user!.uid;
-  const { data, error, loading } = useLoad(`notifications:${uid}`, async () => {
-    const [food, orders] = await Promise.all([api.listMyFood(uid), api.listOrders(uid)]);
-    return [
-      ...food
-        .map((f) => ({ f, left: daysLeft(f.expireDate) }))
-        .filter((x): x is typeof x & { left: number } => x.left !== null && x.left >= 0 && x.left <= 3)
-        .sort((a, b) => a.left - b.left)
-        .map(({ f, left }) => ({ id: f.id, title: `Use up your ${f.name}`, text: daysLabel(left), urgent: true })),
-      ...orders.map((o) => ({ id: o.id, title: `Your order #${o.id} has been confirmed`, text: dateTime(o.timestamp), urgent: false })),
-    ];
-  });
+  const { list } = useTrackedFood();
+  const orders = useLoad(`orders:${uid}`, () => api.listOrders(uid)).data ?? [];
+  const cards = [
+    ...list.filter((f) => f.left <= 3).map((f) => ({ title: `Your ${f.name} is almost expired`, text: `${f.left} days left`, image: f.imageUrl, dark: true, fresh: true })),
+    ...orders.map((o) => ({ title: `Your order #${o.id} has been confirmed`, text: dateTime(o.timestamp), image: "/food/pizza.jpg", dark: false, fresh: true })),
+    ...SAMPLES.map(([id, dark, fresh]) => ({ title: `Your order #${id} has been confirmed`, text: LOREM, image: "/food/pizza.jpg", dark, fresh })),
+  ];
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageTitle title="Notification" back="/home" />
-      {loading ? <Note>Loading…</Note> : error ? <Note error>{error}</Note> : !data?.length ? <Note>No notifications yet.</Note> : (
-        <ul className="grid gap-3">
-          {data.map((n) => (
-            <li key={n.id} className={`rounded-2xl p-5 ${n.urgent ? "bg-forest text-mint" : "card"}`}><p className="font-bold break-words">{n.title}</p><p className={n.urgent ? "" : "text-muted"}>{n.text}</p></li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <>
+      <header className="relative mt-2.5 flex h-12 items-center justify-center"><span className="absolute left-12"><IconLink href="/home" name="backbutton" label="Back" size={12} h={19} /></span><h1 className="text-2xl font-bold text-[#245136]">Notification</h1></header>
+      <ul className="p-[15px]">
+        {cards.map((c, i) => (
+          <li key={i} className={`elevated relative mb-2.5 flex rounded-[20px] p-[18px] ${c.dark ? "bg-[#245136] text-mint" : "bg-[#f1f9e8] text-[#5f6368]"}`}>
+            <Photo src={c.image} alt="" className="size-[60px] shrink-0 rounded-[15px]" />
+            <div className="mr-[50px] ml-5"><p className={`text-xs font-bold ${c.dark ? "" : "text-order"}`}>{c.title}</p><p className="text-[10px]">{c.text}</p></div>
+            {c.fresh && <span className={`absolute right-[23px] bottom-[18px] text-xs font-bold ${c.dark ? "" : "text-[#245136]"}`}>New</span>}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

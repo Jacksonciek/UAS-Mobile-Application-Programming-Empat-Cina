@@ -1,40 +1,36 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { PasswordField } from "@/components/password";
-import { useAuth } from "@/components/providers";
+import { AuthField, PasswordField } from "@/components/auth-field";
+import { useAuth, useToast } from "@/components/providers";
 import { api } from "@/lib/api";
 
 export default function SignUp() {
   const { refreshProfile } = useAuth();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const toast = useToast();
   async function submit(d: FormData) {
     const text = (k: string) => String(d.get(k)).trim();
-    setBusy(true);
-    setError("");
     try {
       await api.signUp(text("email"), String(d.get("password")), text("name"), text("phone"));
       await refreshProfile();
+      toast("SignUp Successful");
     } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
+      toast(`SignUp Failed: ${(e as Error).message}`);
     }
   }
   return (
     <>
-      <h1 className="text-4xl">Sign Up</h1>
-      <p className="mt-1 mb-6 text-muted">Please sign up to continue</p>
-      <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }}>
-        <label className="field">Email<input name="email" type="email" required autoComplete="email" className="input" /></label>
-        <label className="field">Full name<input name="name" required autoComplete="name" className="input" /></label>
-        <label className="field">Phone number<input name="phone" type="tel" required autoComplete="tel" className="input" /></label>
+      <Image src="/logo.png" alt="Eco Food" width={230} height={142} priority className="mx-auto -mb-10 -translate-y-[30px]" />
+      <form className="flex translate-y-10 flex-col p-6" onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }}>
+        <h1 className="text-4xl font-bold text-black">Sign Up</h1>
+        <p className="font-bold text-black">Please sign up to continue</p>
+        <AuthField icon="baseline_alternate_email_24" label="Email" name="email" type="email" autoComplete="email" />
+        <AuthField icon="baseline_person_24" label="Full Name" name="name" autoComplete="name" />
+        <AuthField icon="baseline_phone_24" label="Phone Number" name="phone" type="tel" autoComplete="tel" />
         <PasswordField autoComplete="new-password" />
-        {error && <p role="alert" className="text-danger">{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? "Creating account…" : "Sign Up"}</button>
+        <button className="btn elevated mt-[15px] h-[60px] rounded-[20px] bg-forest text-lg text-mint">Sign Up</button>
+        <Link href="/login" className="mt-[5px] self-center p-2 text-[15px] font-bold text-[#5f6368]">Joined us before? Sign In</Link>
       </form>
-      <p className="mt-6 text-center text-muted">Joined us before? <Link href="/login" className="font-bold text-forest underline">Sign In</Link></p>
     </>
   );
 }

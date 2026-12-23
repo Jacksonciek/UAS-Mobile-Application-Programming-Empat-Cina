@@ -2,36 +2,41 @@
 
 @custom-variant framed (@media (min-width: 501px) and (min-height: 501px));
 
+/* Colours, radii and sizes below come from the Android app's res/ files. 1dp = 1px. */
 @theme {
   --color-forest: #135040;
-  --color-forest-deep: #0d3a2f;
   --color-mint: #ebfadc;
-  --color-leaf: #f8fcf4;
-  --color-line: #d3e5c8;
+  --color-field: #f4f4f4;
+  --color-order: #2a5f40;
   --color-ink: #102f15;
-  --color-muted: #55665a;
-  --color-danger: #b3261e;
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
-  --font-serif: var(--font-serif4), Georgia, serif;
+  --color-body: #757575;
+  --color-line: #d3e5c8;
+  --font-sans: var(--font-roboto), Roboto, system-ui, sans-serif;
 }
 
 @layer base {
-  body { @apply bg-mint text-ink font-sans; }
-  h1, h2 { @apply font-serif font-bold text-forest text-balance; }
+  :root { --top: 20px; }
+  @media (min-width: 501px) and (min-height: 501px) { :root { --top: 58px; } }
+  body { @apply bg-mint font-sans text-sm text-body; }
   * { scrollbar-width: none; }
-  button, [role="button"] { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  button, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid #2f7fb8; outline-offset: 2px; }
 }
 
 @layer components {
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-forest px-5 font-bold text-mint transition-colors hover:bg-forest-deep disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-forest/30 bg-transparent px-5 font-bold text-forest transition-colors hover:bg-forest/10 disabled:opacity-50; }
-  .icon-btn { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors; }
-  .input { @apply min-h-11 w-full rounded-xl border border-forest/30 bg-white px-4 py-2 text-base text-ink placeholder:text-muted; }
-  .card { @apply rounded-2xl border border-line bg-leaf; }
-  .field { @apply grid gap-1.5 text-sm font-bold text-forest; }
+  .btn, .btn-order { @apply inline-flex items-center justify-center text-sm font-medium tracking-[0.09em] uppercase disabled:opacity-50; }
+  .btn-order { @apply h-12 w-[200px] text-white; background: url(/android/category_order.svg) 0 0 / 100% 100%; }
+  .pill { @apply flex items-center justify-center rounded-[30px] bg-forest text-mint; }
+  .elevated { box-shadow: 0 6px 16px rgb(0 0 0 / 0.22); }
+  .field { @apply flex items-center gap-2 bg-field p-2 text-black; box-shadow: 0 3px 8px rgb(0 0 0 / 0.25); }
+  .field > input { @apply h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#757575]; }
+  .field:focus-within { outline: 2px solid #2f7fb8; outline-offset: 2px; }
+  .stretch { background-size: 100% 100%; background-repeat: no-repeat; }
 }
 
-@keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
-.rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* White status bar text on dark screens. Unlayered so it wins over the utility class. */
+.phone:has([data-status="light"]) .status { color: var(--color-mint); }
+
+@keyframes rise { from { opacity: 0; transform: scale(0.6); } }
+.rise { animation: rise 0.7s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }

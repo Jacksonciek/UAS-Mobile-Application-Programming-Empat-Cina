@@ -1,22 +1,14 @@
-"use client";
-import { useAuth } from "@/components/providers";
-import { PageTitle } from "@/components/ui";
-import { useLocal } from "@/lib/hooks";
-import { PAYMENT_METHODS } from "@/lib/types";
+import Link from "next/link";
 
+/** The cards are part of the background picture, as on Android. */
 export default function Payment() {
-  const [method, setMethod] = useLocal<string>(`payment:${useAuth().user!.uid}`, PAYMENT_METHODS[0]);
   return (
-    <div className="mx-auto max-w-xl">
-      <PageTitle title="Payment Method" back="/profile" />
-      <fieldset className="grid gap-3">
-        <legend className="mb-3 text-muted">Used first at checkout. You can still change it for each order.</legend>
-        {PAYMENT_METHODS.map((m) => (
-          <label key={m} className="card flex min-h-16 cursor-pointer items-center gap-4 px-5 font-bold has-checked:border-forest has-checked:bg-white">
-            <input type="radio" name="method" checked={method === m} onChange={() => setMethod(() => m)} className="size-5 accent-forest" />{m}
-          </label>
-        ))}
-      </fieldset>
+    <div className="h-full overflow-hidden">
+      <div className="stretch relative h-[900px] bg-[url(/android/payment.png)]">
+        <h1 className="sr-only">Payment Method</h1>
+        <Link href="/profile" aria-label="Back" className="absolute top-8 left-9 size-12" />
+        <Link href="/profile/payment/new" className="btn-order absolute top-[526px] left-1/2 -translate-x-1/2">Add New Payment</Link>
+      </div>
     </div>
   );
 }

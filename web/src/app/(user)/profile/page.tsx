@@ -1,11 +1,11 @@
 import { ProfileView } from "@/components/account";
 
 export default function Profile() {
-  return <ProfileView links={[
-    { href: "/history", title: "My Orders", text: "What you ordered and paid" },
-    { href: "/profile/shipping", title: "Shipping Addresses", text: "Where your food goes" },
-    { href: "/profile/payment", title: "Payment Method", text: "Your default at checkout" },
-    { href: "/profile/reviews", title: "My Reviews", text: "What you thought of the food" },
-    { href: "/settings", title: "Settings", text: "Name, phone, avatar and password" },
+  return <ProfileView mail="/notifications" rows={[
+    ["/order", "My Orders", "Already have 10 orders"],
+    ["/profile/shipping", "Shipping Addresses", "02 Addresses"],
+    ["/profile/payment", "Payment Method", "You have 2 cards"],
+    ["/profile/reviews", "My Reviews", "Reviews for 5 items"],
+    ["/settings", "Settings", "Notification, Password, FAQ, Contact"],
   ]} />;
 }
