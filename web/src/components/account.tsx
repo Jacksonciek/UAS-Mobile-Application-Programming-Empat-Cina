@@ -60,7 +60,7 @@ function SettingsForm() {
     setError("");
     setBusy(true);
     try {
-      const avatarUrl = avatar ? await api.upload(`avatars/${user!.uid}.jpg`, avatar) : (profile?.avatarUrl ?? null);
+      const avatarUrl = avatar ? await api.imageToUrl(avatar) : (profile?.avatarUrl ?? null);
       await api.saveProfile(user!.uid, { name: String(data.get("name")).trim(), phone: String(data.get("phone")).trim(), avatarUrl });
       if (password) await api.changePassword(password);
       await refreshProfile();

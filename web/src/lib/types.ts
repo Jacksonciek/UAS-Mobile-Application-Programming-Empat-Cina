@@ -41,15 +41,13 @@ export type Order = {
 export interface Api {
   onUser(cb: (user: User | null) => void): () => void;
   signIn(email: string, password: string): Promise<User>;
-  signInWithGoogle(): Promise<User>;
   signUp(email: string, password: string, name: string, phone: string): Promise<User>;
-  resetPassword(email: string): Promise<void>;
   changePassword(password: string): Promise<void>;
   signOut(): Promise<void>;
 
   getProfile(uid: string): Promise<Profile | null>;
   saveProfile(uid: string, patch: Partial<Profile>): Promise<void>;
-  upload(path: string, file: File): Promise<string>;
+  imageToUrl(file: File): Promise<string>;
 
   listItems(): Promise<FoodItem[]>;
   getItem(id: string): Promise<FoodItem | null>;

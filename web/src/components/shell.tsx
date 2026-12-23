@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { DEMO } from "@/lib/api";
 import { useCart } from "@/lib/hooks";
 import { ADMIN_EMAIL } from "@/lib/types";
 import { useAuth } from "./providers";
@@ -65,7 +64,6 @@ export function Shell({ role, children }: { role: "user" | "admin"; children: Re
           )}
         </div>
       </header>
-      {DEMO && <p className="bg-ink px-4 py-1.5 text-center text-sm text-mint">Demo mode: data is saved only in this browser.</p>}
       <main key={path} className="min-h-0 flex-1 overflow-y-auto px-4 py-6">{children}</main>
       <nav aria-label="Main" className="grid shrink-0 grid-cols-5 border-t border-line bg-leaf framed:pb-5">
         {nav.map(({ href, label, Icon }) => (

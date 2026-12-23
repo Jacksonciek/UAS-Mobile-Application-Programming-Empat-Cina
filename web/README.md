@@ -1,26 +1,20 @@
 # Eco Food web
 
-Next.js version of the Eco Food Android app. It uses the same Firebase project and the same collections
-(`users`, `items`, `user_items/{uid}/items`, `orders`), so both apps share their data.
+Next.js demo of the Eco Food Android app, shown inside an iPhone 17 Pro Max frame. On a real phone it fills the screen.
+There is no server and no Firebase: accounts, items and orders are saved in the browser's localStorage.
 
 ## Run
 
 ```
 npm install
-copy .env.example .env.local
 npm run dev
 ```
 
-Put the `current_key` from `app/google-services.json` in `NEXT_PUBLIC_FIREBASE_API_KEY`.
+Open http://localhost:3000. Sign up with any email, or use the demo admin `admin@gmail.com` / `demo1234`.
 
-## Demo mode
-
-Set `NEXT_PUBLIC_DEMO_MODE=1` in `.env.local` to run without Firebase. Everything is saved in the browser's
-localStorage. Sign up with any email, or use the admin account `admin@gmail.com` / `demo1234`, which exists only
-in demo mode.
+To start again from the sample data, clear the site data in the browser.
 
 ## Where things are
 
-- `src/lib/firebase-api.ts`: every Firebase call. `src/lib/demo-api.ts` is the demo version of the same interface.
-- `src/app/(user)`: pages for customers. `src/app/admin`: pages for `admin@gmail.com`.
-- Addresses, reviews, the default payment method and the cart are saved in the browser, not in Firebase.
+- `src/lib/api.ts`: sample data and everything that reads or saves data.
+- `src/app/(user)`: pages for customers. `src/app/admin`: pages for the admin.

@@ -20,7 +20,7 @@ export default function AdminAdd() {
     setBusy(true);
     setError("");
     try {
-      const imageUrl = await api.upload(`items/${crypto.randomUUID()}.jpg`, file);
+      const imageUrl = await api.imageToUrl(file);
       await api.addItem({ name: text("name"), location: text("location"), price: Number(d.get("price")), description: text("description"), category: text("category"), stock, imageUrl });
       toast("Item successfully uploaded");
       router.push("/admin/items");

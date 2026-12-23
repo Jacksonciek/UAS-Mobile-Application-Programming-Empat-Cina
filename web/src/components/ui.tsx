@@ -22,7 +22,7 @@ export function Photo({ src, alt, className = "" }: { src: string; alt: string; 
   if (!src || broken === src) {
     return <div role="img" aria-label={alt} className={`grid place-items-center bg-line text-forest ${className}`}><ImagePlus aria-hidden /></div>;
   }
-  // Photos come from arbitrary Firebase Storage URLs and local previews.
+  // Photos are data URLs or local previews, which next/image does not optimise.
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} onError={() => setBroken(src)} className={`object-cover ${className}`} />;
 }

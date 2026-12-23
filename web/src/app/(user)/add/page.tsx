@@ -21,7 +21,7 @@ export default function AddFood() {
     setBusy(true);
     setError("");
     try {
-      const imageUrl = await api.upload(`user_items/${user!.uid}/${crypto.randomUUID()}`, file);
+      const imageUrl = await api.imageToUrl(file);
       await api.addMyFood(user!.uid, { name: text("name"), location: text("location"), expireDate: toStoredDate(text("date")), description: text("description"), stock, imageUrl });
       toast("Item added successfully");
       router.push("/home");

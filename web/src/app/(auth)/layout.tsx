@@ -3,7 +3,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/components/providers";
-import { DEMO } from "@/lib/api";
 import { ADMIN_EMAIL } from "@/lib/types";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -19,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
       <div className="mx-auto w-full max-w-md p-6 pb-12">
         {children}
-        {DEMO && <p className="card mt-6 p-4 text-sm text-muted">Demo mode: accounts are saved only in this browser. Sign up with any email, or use the admin account listed in web/README.md.</p>}
+        <p className="card mt-6 p-4 text-sm text-muted">Demo app: accounts are saved only in this browser. Sign up with any email, or open the admin side with <b>admin@gmail.com</b> and <b>demo1234</b>.</p>
       </div>
     </main>
   );
